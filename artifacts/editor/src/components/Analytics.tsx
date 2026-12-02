@@ -35,7 +35,7 @@ const copy: Record<
       "Choose whether TabPad can use anonymous usage analytics. Your notes and editor content are never included.",
     enabled: "Allow analytics",
     disabled: "Disable analytics",
-    askLater: "Ask me later",
+    askLater: "Use default",
   },
   pt: {
     message:
@@ -48,7 +48,7 @@ const copy: Record<
       "Escolha se o TabPad pode usar métricas anônimas de uso. Suas notas e o conteúdo do editor nunca são incluídos.",
     enabled: "Permitir métricas",
     disabled: "Desativar métricas",
-    askLater: "Perguntar depois",
+    askLater: "Usar padrão",
   },
   es: {
     message:
@@ -61,19 +61,25 @@ const copy: Record<
       "Elige si TabPad puede usar analítica anónima de uso. Tus notas y el contenido del editor nunca se incluyen.",
     enabled: "Permitir analítica",
     disabled: "Desactivar analítica",
-    askLater: "Preguntar más tarde",
+    askLater: "Usar valor predeterminado",
   },
 };
 
 export function Analytics({ locale }: { locale: Locale }) {
   const location = useLocation();
-  const [consent, setConsent] = useState<"granted" | "denied" | null>(null);
+  const [consent, setConsent] = useState<"granted" | "denied">(() => {
+    if (!analyticsEnabled) return "denied";
+    return window.localStorage.getItem(consentKey) === "denied"
+      ? "denied"
+      : "granted";
+  });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     if (!analyticsEnabled) return;
-    const saved = window.localStorage.getItem(consentKey);
-    if (saved === "granted" || saved === "denied") setConsent(saved);
+    if (window.localStorage.getItem(consentKey) === "denied") {
+      disableAnalytics();
+    }
   }, []);
 
   useEffect(() => {
@@ -93,8 +99,7 @@ export function Analytics({ locale }: { locale: Locale }) {
 
   const askLater = () => {
     window.localStorage.removeItem(consentKey);
-    disableAnalytics();
-    setConsent(null);
+    setConsent("granted");
     setSettingsOpen(false);
   };
 
@@ -102,28 +107,6 @@ export function Analytics({ locale }: { locale: Locale }) {
 
   return (
     <>
-      {consent === null && !settingsOpen && (
-        <aside className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-lg border border-border bg-background p-3 shadow-lg sm:flex sm:items-center sm:gap-3">
-          <p className="flex-1 text-xs leading-relaxed text-muted-foreground">
-            {t.message}
-          </p>
-          <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
-            <button
-              onClick={() => choose("denied")}
-              className="h-8 rounded-sm border px-2.5 text-xs font-medium"
-            >
-              {t.decline}
-            </button>
-            <button
-              onClick={() => choose("granted")}
-              className="h-8 rounded-sm bg-primary px-2.5 text-xs font-medium text-primary-foreground"
-            >
-              {t.accept}
-            </button>
-          </div>
-        </aside>
-      )}
-
       <button
         type="button"
         onClick={() => setSettingsOpen(true)}
