@@ -1,0 +1,17 @@
+{
+  "name": "TabPad — Private Online Notepad",
+  "short_name": "TabPad",
+  "description": "A fast, private browser notepad for drafts, text cleanup and writing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07101f",
+  "theme_color": "#07101f",
+  "icons": [
+    {
+      "src": "/tabpad-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

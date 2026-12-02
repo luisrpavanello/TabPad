@@ -14,7 +14,29 @@
       content="TabPad is a modern tab‑based text editor. Use it as a simple note pad, bloco de notas online, or advanced editor. Free, fast, and clean."
     />
 
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta name="application-name" content="TabPad" />
+    <meta name="apple-mobile-web-app-title" content="TabPad" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="theme-color"
+      content="#07101f"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <script>
       if (location.protocol === "http:" && location.hostname !== "localhost") {
@@ -38,10 +60,24 @@
       content="TabPad is a modern tab‑based text editor. Use it as a simple note pad, bloco de notas online, or advanced editor."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://tabpad.online/" />
+    <meta property="og:url" content="https://www.tabpad.online/" />
+    <meta property="og:site_name" content="TabPad" />
+    <meta
+      property="og:image"
+      content="https://www.tabpad.online/opengraph.jpg"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="TabPad online text editor" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://www.tabpad.online/opengraph.jpg"
+    />
+    <meta name="twitter:image:alt" content="TabPad online text editor" />
     <meta
       name="twitter:title"
       content="TabPad – Note Pad & Bloco de Notas Online"
@@ -52,7 +88,9 @@
     />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/tabpad-logo.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/tabpad-logo.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/tabpad-logo.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

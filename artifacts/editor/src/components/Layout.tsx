@@ -11,6 +11,7 @@ import {
 } from "@/i18n";
 import { useOnlineUsers } from "../hooks/useOnlineUsers";
 import { useTheme } from "../hooks/useTheme";
+import { Analytics } from "./Analytics";
 
 function pathWithoutLocale(pathname: string) {
   const parts = pathname.split("/").filter(Boolean);
@@ -145,6 +146,8 @@ function LayoutContent({
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <Analytics locale={locale} />
 
       <footer className="border-t border-border py-4 text-center text-sm text-muted-foreground">
         <div className="container mx-auto px-4">

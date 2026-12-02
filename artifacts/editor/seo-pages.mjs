@@ -3,6 +3,7 @@ import path from "node:path";
 
 const distDir = path.resolve(import.meta.dirname, "dist/public");
 const siteUrl = "https://www.tabpad.online";
+const socialImageUrl = `${siteUrl}/opengraph.jpg`;
 const lastModified = new Date().toISOString().slice(0, 10);
 const seoContent = JSON.parse(
   await readFile(
@@ -199,16 +200,37 @@ function alternatesHtml(page) {
 
 function structuredData(page) {
   const content = seoContent[page.path];
+  const appId = `${absoluteUrl(page)}#app`;
+  const organizationId = `${siteUrl}/#organization`;
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: "TabPad",
+        url: siteUrl,
+        logo: `${siteUrl}/tabpad-logo.png`,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: siteUrl,
+        name: "TabPad",
+        inLanguage: ["en", "pt-BR", "es"],
+        publisher: { "@id": organizationId },
+      },
+      {
         "@type": "WebApplication",
+        "@id": appId,
         name: "TabPad",
         url: absoluteUrl(page),
+        image: socialImageUrl,
+        publisher: { "@id": organizationId },
         applicationCategory: "ProductivityApplication",
         operatingSystem: "Any",
         inLanguage: page.lang,
+        isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         description: page.description,
         featureList: [
@@ -218,6 +240,27 @@ function structuredData(page) {
           "Text tools",
           "JSON formatter",
           "Word counter",
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "TabPad",
+            item: `${siteUrl}/`,
+          },
+          ...(page.path === "/"
+            ? []
+            : [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: content.title,
+                  item: absoluteUrl(page),
+                },
+              ]),
         ],
       },
       {
@@ -273,8 +316,33 @@ function localizedHtml(baseHtml, page) {
   );
   html = replaceOrInsertMeta(
     html,
+    'property="og:image"',
+    `<meta property="og:image" content="${socialImageUrl}" />`,
+  );
+  html = replaceOrInsertMeta(
+    html,
+    'property="og:image:secure_url"',
+    `<meta property="og:image:secure_url" content="${socialImageUrl}" />`,
+  );
+  html = replaceOrInsertMeta(
+    html,
+    'property="og:image:width"',
+    '<meta property="og:image:width" content="1280" />',
+  );
+  html = replaceOrInsertMeta(
+    html,
+    'property="og:image:height"',
+    '<meta property="og:image:height" content="720" />',
+  );
+  html = replaceOrInsertMeta(
+    html,
     'name="keywords"',
     `<meta name="keywords" content="${escapeAttribute(page.keywords)}" />`,
+  );
+  html = replaceOrInsertMeta(
+    html,
+    'name="twitter:image"',
+    `<meta name="twitter:image" content="${socialImageUrl}" />`,
   );
   html = replaceOrInsertMeta(
     html,
@@ -284,7 +352,7 @@ function localizedHtml(baseHtml, page) {
   html = replaceOrInsertMeta(
     html,
     'name="googlebot"',
-    '<meta name="googlebot" content="index, follow" />',
+    '<meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />',
   );
   html = replaceOrInsertMeta(
     html,
@@ -325,11 +393,23 @@ function localizedHtml(baseHtml, page) {
   html = html
     .replace(/<link rel="canonical"[^>]*>\n?/i, "")
     .replace(/<link rel="alternate" hreflang="[^"]*"[^>]*>\n?/gi, "")
+    .replace(/<meta property="og:locale:alternate"[^>]*>\n?/gi, "")
     .replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gis, "");
 
   return html.replace(
     "</head>",
-    `    <link rel="canonical" href="${canonical}" />\n    ${alternatesHtml(page)}\n    <script type="application/ld+json">${JSON.stringify(structuredData(page))}</script>\n  </head>`,
+    `    <link rel="canonical" href="${canonical}" />\n    ${alternatesHtml(page)}\n    ${[
+      "en_US",
+      "pt_BR",
+      "es_ES",
+    ]
+      .filter((value) => value !== page.ogLocale)
+      .map(
+        (value) => `<meta property="og:locale:alternate" content="${value}" />`,
+      )
+      .join(
+        "\n    ",
+      )}\n    <script type="application/ld+json">${JSON.stringify(structuredData(page))}</script>\n  </head>`,
   );
 }
 

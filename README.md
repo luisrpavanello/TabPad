@@ -74,6 +74,7 @@ If the frontend is deployed to GitHub Pages, remember that GitHub Pages is stati
 
 ```env
 VITE_API_BASE_URL=https://<your-api-host>
+VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 OLLAMA_BASE_URL=http://<your-private-ollama-host>:11434
 OLLAMA_MODEL=gemma3:4b
 AI_PROVIDER=auto
@@ -97,6 +98,12 @@ ollama serve
 Ollama listens on `127.0.0.1:11434` by default. Keep it private; do not expose the Ollama port directly to the public internet. In production, the Express API must be able to reach the Ollama host over a trusted private network.
 
 The editor humanizer always uses the configured API endpoint. In production, `auto` tries Gemini and then Groq; it never attempts localhost Ollama unless `AI_PROVIDER=ollama` is explicitly set.
+
+### Google Analytics
+
+TabPad supports Google Analytics 4 without hardcoding a measurement ID. Create a web data stream for `https://www.tabpad.online`, then add its Measurement ID (the value that starts with `G-`) as the GitHub repository variable `VITE_GA_MEASUREMENT_ID`.
+
+When the variable is present, TabPad asks each visitor for optional analytics consent before loading Google Analytics. Notes and the text sent to the editor are never included in analytics events. The implementation records page views and successful AI humanization events only after consent.
 
 ## Running the Project
 

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useI18n, type Locale } from "@/i18n";
 import type { HumanizeTone as Tone } from "@/lib/humanizer-prompt";
+import { trackEvent } from "@/lib/analytics";
 
 type Usage = { inputTokens: number; outputTokens: number; totalTokens: number };
 
@@ -269,7 +270,9 @@ export function Humanizer({
     setUsage(null);
     setCopied(false);
     try {
-      setResult(await humanizeCloud(clean));
+      const humanized = await humanizeCloud(clean);
+      setResult(humanized);
+      trackEvent("humanize_completed", { locale, tone });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t.error);
     } finally {
