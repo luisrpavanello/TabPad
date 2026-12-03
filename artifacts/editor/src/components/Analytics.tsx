@@ -8,7 +8,9 @@ import {
 } from "@/lib/analytics";
 import type { Locale } from "@/i18n";
 
-const consentKey = "tabpad.analytics-consent";
+// Versioned so earlier "no" choices from the opt-in-only rollout do not
+// prevent the default analytics configuration from taking effect.
+const consentKey = "tabpad.analytics-preference-v2";
 
 const copy: Record<
   Locale,
